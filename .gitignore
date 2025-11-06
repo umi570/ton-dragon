@@ -105,3 +105,9 @@ temp/
 *.db
 *.sqlite
 *.sqlite3
+
+# TON Dragon specific
+telegram-bot/.env
+telegram-mini-app/.env
+contracts/.env
+scripts/.env
