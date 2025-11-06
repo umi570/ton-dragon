@@ -181,6 +181,60 @@ export const appRouter = router({
     }),
   }),
 
+  // 奖励系统
+  rewards: router({    // 获取可领取的奖励列表
+    getPending: protectedProcedure.query(async ({ ctx }) => {
+      return await db.getPendingRewards(ctx.user.id);
+    }),
+    
+    // 领取奖励
+    claim: protectedProcedure
+      .input(z.object({
+        rewardId: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const reward = await db.getRewardById(input.rewardId);
+        
+        if (!reward) {
+          throw new Error("Reward not found");
+        }
+        
+        if (reward.userId !== ctx.user.id) {
+          throw new Error("Not your reward");
+        }
+        
+        if (reward.status === "completed") {
+          throw new Error("Reward already claimed");
+        }
+        
+        // 发放奖励（转换为积分）
+        const pointsAmount = parseInt(reward.amount);
+        await db.addPoints(
+          ctx.user.id,
+          pointsAmount,
+          "admin_adjust",
+          `Claimed ${reward.rewardType} reward`
+        );
+        
+        // 标记为已领取
+        await db.markRewardAsClaimed(input.rewardId);
+        
+        return {
+          success: true,
+          amount: pointsAmount,
+        };
+      }),
+    
+    // 获取奖励历史
+    getHistory: protectedProcedure
+      .input(z.object({
+        limit: z.number().optional().default(50),
+      }))
+      .query(async ({ ctx, input }) => {
+        return await db.getRewardHistory(ctx.user.id, input.limit);
+      }),
+  }),
+
   // 龙的养成游戏
   dragon: router({
     // 获取龙的信息

@@ -379,3 +379,60 @@ export async function updateDragonPet(userId: number, updates: Partial<InsertDra
     .set(updates)
     .where(eq(dragonPets.userId, userId));
 }
+
+// ========== 奖励相关 ==========
+
+export async function getPendingRewards(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select()
+    .from(rewardDistributions)
+    .where(and(
+      eq(rewardDistributions.userId, userId),
+      eq(rewardDistributions.status, "pending")
+    ))
+    .orderBy(desc(rewardDistributions.createdAt));
+}
+
+export async function getRewardById(rewardId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select()
+    .from(rewardDistributions)
+    .where(eq(rewardDistributions.id, rewardId))
+    .limit(1);
+  
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function markRewardAsClaimed(rewardId: number) {
+  const db = await getDb();
+  if (!db) return;
+  
+  await db.update(rewardDistributions)
+    .set({ 
+      status: "completed",
+      updatedAt: new Date(),
+    })
+    .where(eq(rewardDistributions.id, rewardId));
+}
+
+export async function getRewardHistory(userId: number, limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select()
+    .from(rewardDistributions)
+    .where(eq(rewardDistributions.userId, userId))
+    .orderBy(desc(rewardDistributions.createdAt))
+    .limit(limit);
+}
+
+export async function createReward(data: InsertRewardDistribution) {
+  const db = await getDb();
+  if (!db) return;
+  
+  await db.insert(rewardDistributions).values(data);
+}
