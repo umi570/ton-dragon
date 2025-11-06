@@ -62,7 +62,7 @@
 - [ ] 测试钱包连接功能
 
 ## GitHub 同步
-- [ ] 创建 GitHub 仓库
-- [ ] 推送所有代码到仓库
+- [x] 创建 GitHub 仓库
+- [x] 推送所有代码到仓库
 - [ ] 配置 GitHub Actions（可选）
-- [ ] 添加 .gitignore 文件
+- [x] 添加 .gitignore 文件
